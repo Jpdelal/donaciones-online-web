@@ -1,0 +1,29 @@
+Options -Indexes
+RewriteEngine On
+
+# Force HTTPS and canonical www host on SiteGround
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^donacionesonline\.org$ [NC]
+RewriteRule ^ https://www.donacionesonline.org%{REQUEST_URI} [L,R=301]
+
+# Legacy sitemap redirects to Astro automatic sitemap.xml
+RewriteRule ^sitemap_index\.xml$ /sitemap.xml [L,R=301]
+RewriteRule ^wp-sitemap\.xml$ /sitemap.xml [L,R=301]
+
+# Security headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# Static asset caching
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+</IfModule>

@@ -1,0 +1,1287 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+import { SITE_ORIGIN } from '../utils/seo';
+
+const faqItems = [
+  {
+    q: '¿Solo puedo apoyar con dinero o también con servicios y recursos?',
+    a: 'Puedes apoyar de cuatro maneras: aporte económico directo, horas de servicios profesionales o asesoría técnica, difusión y comunicación para amplificar una campaña, o entrega de insumos y recursos en especie verificados según cada necesidad.',
+  },
+  {
+    q: '¿Cómo verifican que una causa es real antes de abrir una campaña?',
+    a: 'Antes de publicar cualquier campaña comprobamos la necesidad en territorio con evidencia, confirmamos la identidad del responsable y su canal autorizado de recepción, y definimos cómo se documentará el cierre con respaldos.',
+  },
+  {
+    q: '¿Cómo puede sumarse una empresa o aliado institucional?',
+    a: 'Las empresas pueden patrocinar una causa verificada, aportar horas de su equipo en áreas como tecnología, logística o comunicación, donar insumos o sumarse como aliados de difusión. Coordinamos el alcance directamente según los objetivos de responsabilidad social.',
+  },
+  {
+    q: '¿Qué información necesito para nominar una causa?',
+    a: 'Solo necesitas indicarnos qué ocurrió o qué necesidad se atiende, en qué ciudad o comunidad de Ecuador o Latinoamérica se ubica, qué tipo de apoyo urge más y quién es la persona u organización local responsable.',
+  },
+  {
+    q: '¿Cómo protegen mis datos personales y mi contacto?',
+    a: 'Cumplimos la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP). Usamos tus datos únicamente para coordinar la verificación o el apoyo solicitado, nunca vendemos bases de datos y puedes solicitar la eliminación de tu registro cuando desees.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Inicio',
+      item: `${SITE_ORIGIN}/`,
+    },
+  ],
+};
+
+const causeCards = [
+  {
+    id: 'emergencias',
+    area: 'Emergencias',
+    areaKey: 'emergencias',
+    title: 'Respuesta comunitaria ante emergencias',
+    summary:
+      'Apoyo rápido y verificado para familias afectadas por deslaves, inundaciones, incendios o contingencias locales que requieren agua segura, kits básicos y logística inmediata.',
+    verified: 'Verificamos punto de acopio local, responsable de entrega y listado real de necesidades urgentes.',
+    image: '/images/causa-emergencias.webp',
+    alt: 'Coordinadores comunitarios entregando cajas de ayuda humanitaria en un patio andino de Ecuador',
+    modes: ['dinero', 'recursos', 'comunicacion'],
+    modeLabels: ['Aporte económico', 'Recursos en especie', 'Comunicación y difusión'],
+    defaultMode: 'Recursos en especie',
+  },
+  {
+    id: 'educacion',
+    area: 'Educación y conectividad',
+    areaKey: 'educacion',
+    title: 'Herramientas, conectividad y aprendizaje',
+    summary:
+      'Impulsamos el acceso a equipos, conectividad rural, tutorías y materiales didácticos para estudiantes y docentes que necesitan acortar brechas digitales.',
+    verified: 'Validamos institución o colectivo educativo, número de beneficiarios y uso previsto de cada equipo.',
+    image: '/images/causa-educacion.webp',
+    alt: 'Docente y estudiantes ecuatorianos trabajando con una computadora portátil y cuadernos en aula soleada',
+    modes: ['dinero', 'servicios', 'recursos'],
+    modeLabels: ['Aporte económico', 'Servicios y asesoría', 'Recursos en especie'],
+    defaultMode: 'Servicios y asesoría',
+  },
+  {
+    id: 'comunidad',
+    area: 'Desarrollo comunitario',
+    areaKey: 'comunidad',
+    title: 'Proyectos liderados por grupos locales',
+    summary:
+      'Acompañamos iniciativas vecinales, rurales y de emprendimiento solidario que necesitan visibilidad, orden operativo o capital semilla para sostener su impacto.',
+    verified: 'Revisamos plan de trabajo, líderes comunitarios a cargo e hitos concretos de cierre.',
+    image: '/images/causa-comunidad.webp',
+    alt: 'Líderes comunitarios y jóvenes profesionales planificando un mapa barrial alrededor de una mesa al aire libre',
+    modes: ['dinero', 'servicios', 'comunicacion'],
+    modeLabels: ['Aporte económico', 'Servicios y asesoría', 'Comunicación y difusión'],
+    defaultMode: 'Comunicación y difusión',
+  },
+  {
+    id: 'alianzas',
+    area: 'Alianzas y voluntariado técnico',
+    areaKey: 'comunidad',
+    title: 'Empresas y equipos profesionales en acción',
+    summary:
+      'Estructuramos alianzas a medida para organizaciones que desean multiplicar su impacto combinando fondos, horas profesionales, estrategia digital y comunicación.',
+    verified: 'Entregamos ficha de causa verificada, trazabilidad de aportes y resumen documentado al cierre.',
+    image: '/images/aliados-transparencia.webp',
+    alt: 'Equipo profesional y representante comunitaria revisando presupuestos y mapas de proyecto en Quito',
+    modes: ['dinero', 'servicios', 'comunicacion', 'recursos'],
+    modeLabels: ['Aporte económico', 'Servicios y asesoría', 'Comunicación y difusión', 'Recursos en especie'],
+    defaultMode: 'Aporte económico',
+  },
+];
+
+const whatsappDirect =
+  'https://wa.me/593987545519?text=' +
+  encodeURIComponent(
+    'Hola equipo de DonacionesOnline.org, quiero conversar sobre cómo apoyar o nominar una causa verificada.'
+  );
+---
+
+<BaseLayout
+  title="DonacionesOnline.org | Causas verificadas en Ecuador"
+  description="Iniciativa solidaria de Mentinno en Ecuador y Latinoamérica. Apoya causas verificadas con dinero, servicios, comunicación o recursos y cierre documentado."
+  canonicalPath="/"
+  structuredData={[faqSchema, breadcrumbSchema]}
+>
+  <!-- 1. HERO EDITORIAL CLARO EN 3 SEGUNDOS -->
+  <section class="relative overflow-hidden border-b border-[#E5DDD2] pt-10 pb-16 sm:pt-14 sm:pb-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#B45309]/25 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#92400E] shadow-xs">
+            <span class="h-2 w-2 rounded-full bg-[#B45309]" aria-hidden="true"></span>
+            Iniciativa social de Mentinno · Ecuador y Latinoamérica
+          </div>
+
+          <h1 class="mt-5 font-display text-4xl font-extrabold leading-[1.06] text-[#1C1917] sm:text-5xl lg:text-[3.4rem]">
+            Ayuda verificada que llega donde se necesita.
+          </h1>
+
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-[#57534E] sm:text-lg">
+            Conectamos empresas, profesionales y donantes con causas comprobadas en Ecuador y Latinoamérica. Canalizamos <strong class="font-semibold text-[#1C1917]">dinero, servicios, comunicación y recursos</strong> con cierre documentado y sin burocracia.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="#participar"
+              data-hero-cta="apoyar"
+              class="inline-flex items-center justify-center rounded-full bg-[#B45309] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E]"
+            >
+              Quiero apoyar una causa
+            </a>
+            <a
+              href="#participar"
+              data-hero-cta="nominar"
+              class="inline-flex items-center justify-center rounded-full border border-[#1C1917]/25 bg-white px-6 py-3.5 text-sm font-semibold text-[#1C1917] transition hover:border-[#B45309] hover:text-[#B45309]"
+            >
+              Nominar una causa
+            </a>
+          </div>
+
+          <!-- Compact proof strip -->
+          <div class="mt-9 grid grid-cols-3 gap-4 border-t border-[#E5DDD2] pt-6">
+            <div>
+              <p class="font-mono-num text-xl font-semibold text-[#1C1917] sm:text-2xl">100%</p>
+              <p class="mt-1 text-xs leading-snug text-[#57534E]">Causas verificadas antes de publicar</p>
+            </div>
+            <div>
+              <p class="font-mono-num text-xl font-semibold text-[#1C1917] sm:text-2xl">4 vías</p>
+              <p class="mt-1 text-xs leading-snug text-[#57534E]">Dinero, servicios, difusión e insumos</p>
+            </div>
+            <div>
+              <p class="font-mono-num text-xl font-semibold text-[#1C1917] sm:text-2xl">Cierre</p>
+              <p class="mt-1 text-xs leading-snug text-[#57534E]">Respaldo público de resultados</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero visual photography + scroll-linked verification ledger -->
+        <div class="lg:col-span-6">
+          <div class="relative overflow-hidden rounded-3xl border border-[#E5DDD2] bg-[#1B1917] shadow-xl">
+            <img
+              src={withBase('/images/hero-comunidad.webp')}
+              alt="Voluntarios y líderes comunitarios organizando kits educativos sobre una mesa de madera en los Andes de Ecuador"
+              width="1344"
+              height="756"
+              fetchpriority="high"
+              decoding="async"
+              data-hero-parallax
+              class="h-[300px] w-full object-cover object-center sm:h-[400px] lg:h-[440px]"
+            />
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B1917]/95 via-[#1B1917]/75 to-transparent p-5 pr-12 sm:p-6">
+              <p class="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[#F59E0B]">
+                Estándar DonacionesOnline.org
+              </p>
+              <p class="mt-1.5 text-sm font-medium leading-snug text-[#F7F4EE] sm:text-base">
+                Antes de abrir una campaña confirmamos evidencia en territorio, responsable autorizado y plan de cierre transparente.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BANDA EDITORIAL OSCURA: POR QUÉ EXISTE ESTE ESTÁNDAR -->
+  <section class="bg-[#1B1917] py-16 text-[#F7F4EE] sm:py-20" data-reveal>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#F59E0B]">
+            Transparencia práctica
+          </p>
+          <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+            Cuando ayudas, mereces saber exactamente a quién llega y qué cambia.
+          </h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm leading-relaxed text-[#D6D3D1] sm:text-base">
+            Muchas causas valiosas se frenan por falta de difusión, logística o credibilidad. Desde Mentinno creamos un puente directo para verificar necesidades reales y sumar capacidades concretas alrededor de cada iniciativa.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-12 grid gap-5 md:grid-cols-3">
+        <article class="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+          <span class="font-mono-num text-xs font-semibold text-[#F59E0B]">01 / EVIDENCIA</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Revisamos la necesidad</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[#D6D3D1]">
+            Comprobamos qué ocurrió, cuántas personas requieren respaldo y qué hace falta hoy, evitando campañas genéricas o sin sustento.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+          <span class="font-mono-num text-xs font-semibold text-[#F59E0B]">02 / TRAZABILIDAD</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Identificamos al receptor</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[#D6D3D1]">
+            Publicamos quién coordina la ejecución y cuál es el canal autorizado para recibir fondos, servicios o insumos antes de invitar a donar.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+          <span class="font-mono-num text-xs font-semibold text-[#F59E0B]">03 / RENDICIÓN</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Documentamos el cierre</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[#D6D3D1]">
+            Al finalizar el apoyo reunimos evidencia de entregas, horas ejecutadas y resultados alcanzados para compartirlos con donantes y aliados.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. EXPLORADOR INTERACTIVO DE CAUSAS Y MODALIDADES DE APOYO -->
+  <section id="causas" class="py-16 sm:py-24" data-reveal>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+            Dónde y cómo puedes sumar
+          </p>
+          <h2 class="mt-2 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+            Explora nuestras líneas de causa y formas de apoyo
+          </h2>
+          <p class="mt-3 text-base text-[#57534E]">
+            Filtra por tipo de necesidad o por el recurso que puedes aportar. Cada tarjeta conecta directamente con nuestro equipo para activar tu participación.
+          </p>
+        </div>
+
+        <p id="filter-count" class="font-mono-num text-xs font-semibold text-[#57534E]" aria-live="polite">
+          Mostrando 4 líneas activas
+        </p>
+      </div>
+
+      <!-- Dual Interactive Filters -->
+      <div class="mt-8 rounded-2xl border border-[#E5DDD2] bg-white p-4 sm:p-5">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
+              Área de causa
+            </span>
+            <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar por área de causa">
+              <button type="button" data-filter-area="all" class="filter-area-btn rounded-full bg-[#1C1917] px-3.5 py-1.5 text-xs font-semibold text-white transition cursor-pointer">
+                Todas
+              </button>
+              <button type="button" data-filter-area="emergencias" class="filter-area-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Emergencias
+              </button>
+              <button type="button" data-filter-area="educacion" class="filter-area-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Educación y conectividad
+              </button>
+              <button type="button" data-filter-area="comunidad" class="filter-area-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Desarrollo y alianzas
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
+              Forma de apoyo
+            </span>
+            <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar por forma de apoyo">
+              <button type="button" data-filter-mode="all" class="filter-mode-btn rounded-full bg-[#B45309] px-3.5 py-1.5 text-xs font-semibold text-white transition cursor-pointer">
+                Cualquier aporte
+              </button>
+              <button type="button" data-filter-mode="dinero" class="filter-mode-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Dinero
+              </button>
+              <button type="button" data-filter-mode="servicios" class="filter-mode-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Servicios
+              </button>
+              <button type="button" data-filter-mode="comunicacion" class="filter-mode-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Comunicación
+              </button>
+              <button type="button" data-filter-mode="recursos" class="filter-mode-btn rounded-full border border-[#E5DDD2] bg-[#F7F4EE] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] cursor-pointer">
+                Recursos
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cause-grid" class="mt-8 grid gap-6 md:grid-cols-2">
+        {causeCards.map((card) => (
+          <article
+            data-cause-card
+            data-area={card.areaKey}
+            data-modes={card.modes.join(',')}
+            class="group flex flex-col overflow-hidden rounded-3xl border border-[#E5DDD2] bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+          >
+            <div class="relative aspect-[4/3] overflow-hidden bg-[#292524]">
+              <img
+                src={withBase(card.image)}
+                alt={card.alt}
+                width="1152"
+                height="864"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
+              <span class="absolute top-4 left-4 rounded-full bg-[#1B1917]/88 px-3 py-1 text-xs font-semibold text-[#F7F4EE] backdrop-blur-xs">
+                {card.area}
+              </span>
+            </div>
+
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-bold text-[#1C1917]">{card.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-[#57534E]">{card.summary}</p>
+
+              <div class="mt-4 rounded-xl bg-[#F7F4EE] p-3.5 text-xs leading-relaxed text-[#1C1917]">
+                <strong class="font-semibold text-[#92400E]">Qué verificamos: </strong>
+                {card.verified}
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                {card.modeLabels.map((label) => (
+                  <span class="rounded-md border border-[#E5DDD2] bg-white px-2.5 py-1 text-[11px] font-medium text-[#57534E]">
+                    {label}
+                  </span>
+                ))}
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  data-select-cause={card.area}
+                  data-select-mode={card.defaultMode}
+                  data-select-action="apoyar"
+                  class="rounded-full bg-[#B45309] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#92400E] cursor-pointer"
+                >
+                  Apoyar esta línea
+                </button>
+                <button
+                  type="button"
+                  data-select-cause={card.area}
+                  data-select-mode={card.defaultMode}
+                  data-select-action="nominar"
+                  class="rounded-full border border-[#E5DDD2] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] transition hover:border-[#B45309] hover:text-[#B45309] cursor-pointer"
+                >
+                  Nominar causa aquí
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div id="filter-empty" class="mt-8 hidden rounded-2xl border border-[#E5DDD2] bg-white p-8 text-center">
+        <p class="font-display text-lg font-bold text-[#1C1917]">No hay líneas que combinen exactamente esos dos filtros.</p>
+        <p class="mt-1 text-sm text-[#57534E]">Reinicia los filtros o escríbenos directamente para coordinar tu propuesta.</p>
+        <button
+          type="button"
+          id="reset-filters"
+          class="mt-4 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+        >
+          Ver todas las líneas
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SIMULADOR INTERACTIVO DE IMPACTO COMBINADO -->
+  <section id="simulador" class="border-y border-[#E5DDD2] bg-white py-16 sm:py-24" data-reveal>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+          Simulador interactivo de valor solidario
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+          Calcula cuánto multiplica combinar dinero, servicios y difusión
+        </h2>
+        <p class="mt-3 text-base text-[#57534E]">
+          Muchas empresas y profesionales descubren que sumar unas pocas horas de talento técnico o difusión amplifica el alcance real de una causa tanto como el aporte económico. Ajusta los controles para simular tu participación.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-12">
+        <!-- Controls -->
+        <div class="space-y-6 rounded-3xl border border-[#E5DDD2] bg-[#F7F4EE] p-6 sm:p-8 lg:col-span-6">
+          <div>
+            <label for="sim-area" class="block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+              Área donde te gustaría enfocar el apoyo
+            </label>
+            <select
+              id="sim-area"
+              class="dol-input mt-2 w-full rounded-xl border border-[#E5DDD2] bg-white px-4 py-2.5 text-sm font-medium text-[#1C1917]"
+            >
+              <option value="Emergencias">Emergencias (kits y respuesta rápida)</option>
+              <option value="Educación y conectividad">Educación y conectividad</option>
+              <option value="Desarrollo comunitario">Desarrollo comunitario</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-money" class="font-semibold text-[#1C1917]">Aporte económico directo</label>
+              <span id="sim-money-out" class="font-mono-num font-semibold text-[#B45309]">$500 USD</span>
+            </div>
+            <input id="sim-money" type="range" min="0" max="5000" step="100" value="500" class="dol-range mt-2.5" />
+            <div class="mt-1 flex justify-between font-mono-num text-[11px] text-[#57534E]">
+              <span>$0</span>
+              <span>$2,500</span>
+              <span>$5,000</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-hours" class="font-semibold text-[#1C1917]">Servicios o asesoría profesional</label>
+              <span id="sim-hours-out" class="font-mono-num font-semibold text-[#B45309]">16 horas</span>
+            </div>
+            <input id="sim-hours" type="range" min="0" max="80" step="4" value="16" class="dol-range mt-2.5" />
+            <div class="mt-1 flex justify-between font-mono-num text-[11px] text-[#57534E]">
+              <span>0 h</span>
+              <span>40 h</span>
+              <span>80 h</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-resources" class="font-semibold text-[#1C1917]">Difusión o recursos en especie</label>
+              <span id="sim-resources-out" class="font-mono-num font-semibold text-[#B45309]">$400 USD</span>
+            </div>
+            <input id="sim-resources" type="range" min="0" max="3000" step="100" value="400" class="dol-range mt-2.5" />
+            <div class="mt-1 flex justify-between font-mono-num text-[11px] text-[#57534E]">
+              <span>$0</span>
+              <span>$1,500</span>
+              <span>$3,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Result & Stacked Bar Visualization -->
+        <div class="flex flex-col justify-between rounded-3xl bg-[#1B1917] p-6 text-[#F7F4EE] sm:p-8 lg:col-span-6">
+          <div>
+            <span class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#F59E0B]">
+              Estimación en vivo
+            </span>
+
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <p class="text-xs text-[#D6D3D1]">Valor solidario movilizado</p>
+                <p id="sim-total-value" class="mt-1 font-mono-num text-3xl font-bold text-white">$1,860</p>
+                <p class="mt-1 text-[11px] text-[#A8A29E]">USD equivalentes en impacto</p>
+              </div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <p class="text-xs text-[#D6D3D1]">Alcance estimado</p>
+                <p id="sim-reach" class="mt-1 font-mono-num text-3xl font-bold text-[#F59E0B]">46</p>
+                <p id="sim-reach-unit" class="mt-1 text-[11px] text-[#A8A29E]">familias apoyadas en emergencia</p>
+              </div>
+            </div>
+
+            <!-- Proportional Stacked Bar Chart -->
+            <div class="mt-7">
+              <div class="flex items-center justify-between text-xs text-[#D6D3D1]">
+                <span>Composición de tu aporte</span>
+                <span id="sim-multiplier" class="font-mono-num font-semibold text-[#F59E0B]">Factor combinado: 3.7x</span>
+              </div>
+
+              <div class="mt-2.5 flex h-4 w-full overflow-hidden rounded-full bg-white/10" role="img" aria-label="Distribución visual del aporte por dinero, servicios y recursos">
+                <div id="bar-money" class="h-full bg-[#B45309] transition-all duration-300" style="width: 27%"></div>
+                <div id="bar-services" class="h-full bg-[#F59E0B] transition-all duration-300" style="width: 52%"></div>
+                <div id="bar-resources" class="h-full bg-[#E5DDD2] transition-all duration-300" style="width: 21%"></div>
+              </div>
+
+              <div class="mt-4 grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#B45309] align-middle"></span>
+                  <span class="ml-1 text-[#D6D3D1]">Fondo</span>
+                  <p id="legend-money" class="mt-0.5 font-mono-num font-semibold text-white">$500</p>
+                </div>
+                <div>
+                  <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#F59E0B] align-middle"></span>
+                  <span class="ml-1 text-[#D6D3D1]">Servicios</span>
+                  <p id="legend-services" class="mt-0.5 font-mono-num font-semibold text-white">$960</p>
+                </div>
+                <div>
+                  <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#E5DDD2] align-middle"></span>
+                  <span class="ml-1 text-[#D6D3D1]">Difusión/Insumos</span>
+                  <p id="legend-resources" class="mt-0.5 font-mono-num font-semibold text-white">$400</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 border-t border-white/10 pt-5">
+            <p class="text-xs leading-relaxed text-[#A8A29E]">
+              Referencia orientativa para planificar alianzas. Al verificar cada causa definimos presupuesto real y destinatario exacto junto contigo.
+            </p>
+            <button
+              type="button"
+              id="sim-apply-btn"
+              class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#B45309] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#D97706] cursor-pointer"
+            >
+              Llevar esta estimación al formulario
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PROCESO DE VERIFICACIÓN PASO A PASO -->
+  <section id="verificacion" class="py-16 sm:py-24" data-reveal>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+            Cómo trabajamos
+          </p>
+          <h2 class="mt-2 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+            Tres pasos claros antes de abrir cualquier campaña
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-[#57534E]">
+            No publicamos campañas sin respaldo. Acompañamos tanto a quien nomina una necesidad urgente como a la empresa o persona que desea ayudar con total tranquilidad.
+          </p>
+
+          <div class="mt-7 overflow-hidden rounded-3xl border border-[#E5DDD2] bg-white shadow-sm">
+            <img
+              src={withBase('/images/aliados-transparencia.webp')}
+              alt="Sesión de revisión de mapas y presupuestos junto a líderes comunitarios en Quito"
+              width="1152"
+              height="864"
+              loading="lazy"
+              decoding="async"
+              class="h-60 w-full object-cover"
+            />
+            <div class="p-4 text-xs leading-relaxed text-[#57534E]">
+              <strong class="font-semibold text-[#1C1917]">Respaldo operativo de Mentinno:</strong> ponemos nuestra experiencia en estrategia digital, comunicación y validación de proyectos al servicio de causas locales.
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4 lg:col-span-7">
+          <article
+            data-verify-step
+            class="rounded-2xl border border-[#E5DDD2] bg-white p-6 transition data-[active=true]:border-[#B45309] data-[active=true]:shadow-md"
+          >
+            <div class="flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B45309]/12 font-mono-num text-sm font-bold text-[#B45309]">
+                01
+              </span>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#1C1917]">Recibimos y validamos el caso</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#57534E]">
+                  Revisamos la nominación, conversamos con el responsable en territorio y verificamos evidencia fotográfica, necesidades puntuales y urgencia real.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article
+            data-verify-step
+            class="rounded-2xl border border-[#E5DDD2] bg-white p-6 transition data-[active=true]:border-[#B45309] data-[active=true]:shadow-md"
+          >
+            <div class="flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B45309]/12 font-mono-num text-sm font-bold text-[#B45309]">
+                02
+              </span>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#1C1917]">Activamos aliados, difusión y canal oficial</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#57534E]">
+                  Definimos si la causa necesita fondos, servicios profesionales, insumos o visibilidad. Conectamos a nuestra red de empresas y donantes con el canal autorizado del receptor.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article
+            data-verify-step
+            class="rounded-2xl border border-[#E5DDD2] bg-white p-6 transition data-[active=true]:border-[#B45309] data-[active=true]:shadow-md"
+          >
+            <div class="flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B45309]/12 font-mono-num text-sm font-bold text-[#B45309]">
+                03
+              </span>
+              <div>
+                <h3 class="font-display text-xl font-bold text-[#1C1917]">Cerramos con respaldo verificable</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#57534E]">
+                  Documentamos la entrega de recursos o servicios y compartimos el resumen de resultados con quienes apoyaron, asegurando transparencia de principio a fin.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PREGUNTAS FRECUENTES -->
+  <section id="preguntas" class="border-t border-[#E5DDD2] bg-white py-16 sm:py-24" data-reveal>
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+          Respuestas directas
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+          Preguntas frecuentes
+        </h2>
+      </div>
+
+      <div class="mt-10 space-y-3">
+        {faqItems.map((item, idx) => (
+          <details
+            data-faq
+            open={idx === 0}
+            class="rounded-2xl border border-[#E5DDD2] bg-[#F7F4EE] px-5 py-4 transition open:bg-white open:shadow-xs"
+          >
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-display text-base font-bold text-[#1C1917] sm:text-lg">
+              <span>{item.q}</span>
+              <span
+                class="faq-plus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#B45309]/12 font-mono-num text-lg text-[#B45309] transition-transform duration-200"
+                aria-hidden="true"
+              >
+                +
+              </span>
+            </summary>
+            <p class="mt-3 pr-8 text-sm leading-relaxed text-[#57534E]">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FORMULARIO DUAL UNIFICADO (APOYAR / NOMINAR) + WHATSAPP -->
+  <section id="participar" class="py-16 pb-24 sm:py-24" data-reveal>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <!-- Left context & direct channels -->
+        <div class="lg:col-span-5 space-y-6">
+          <div>
+            <p class="font-mono-num text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+              Participa hoy
+            </p>
+            <h2 class="mt-2 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+              Súmate como aliado, donante o nomina una causa
+            </h2>
+            <p class="mt-3 text-base leading-relaxed text-[#57534E]">
+              Tu mensaje llega directo a nuestro equipo en <strong class="text-[#1C1917]">meimporta@donacionesonline.com</strong>. Si prefieres coordinación inmediata, también respondemos por WhatsApp.
+            </p>
+          </div>
+
+          <div class="rounded-3xl border border-[#E5DDD2] bg-white p-6 space-y-4">
+            <h3 class="font-display text-lg font-bold text-[#1C1917]">Canales directos</h3>
+            <div class="space-y-3 text-sm text-[#57534E]">
+              <p>
+                <strong class="block text-xs uppercase tracking-wider text-[#92400E]">Correo oficial</strong>
+                <a href="mailto:meimporta@donacionesonline.com" class="font-semibold text-[#1C1917] underline decoration-[#B45309] underline-offset-4">
+                  meimporta@donacionesonline.com
+                </a>
+              </p>
+              <p>
+                <strong class="block text-xs uppercase tracking-wider text-[#92400E]">WhatsApp de coordinación</strong>
+                <a
+                  href={whatsappDirect}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-wa-track="contact_card"
+                  class="font-semibold text-[#15803D] underline underline-offset-4"
+                >
+                  +593 98 754 5519
+                </a>
+              </p>
+              <p>
+                <strong class="block text-xs uppercase tracking-wider text-[#92400E]">Base operativa</strong>
+                Quito, Ecuador · Cobertura en Ecuador y Latinoamérica
+              </p>
+            </div>
+
+            <a
+              href={whatsappDirect}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-track="contact_button"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#15803D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#166534]"
+            >
+              Escribir por WhatsApp ahora
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Dual Mode Form -->
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl border border-[#E5DDD2] bg-white p-6 shadow-sm sm:p-8">
+            <!-- Mode Toggle -->
+            <div class="grid grid-cols-2 gap-2 rounded-2xl bg-[#F7F4EE] p-1.5" role="tablist" aria-label="Tipo de solicitud">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-form-mode="apoyar"
+                class="form-mode-btn rounded-xl bg-[#1C1917] px-3 py-2.5 text-xs font-semibold text-white transition sm:text-sm cursor-pointer"
+              >
+                Quiero apoyar o ser aliado
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-form-mode="nominar"
+                class="form-mode-btn rounded-xl px-3 py-2.5 text-xs font-semibold text-[#57534E] transition hover:text-[#1C1917] sm:text-sm cursor-pointer"
+              >
+                Nominar una causa
+              </button>
+            </div>
+
+            <p id="form-mode-desc" class="mt-4 text-sm text-[#57534E]">
+              Cuéntanos cómo te gustaría ayudar (dinero, servicios, difusión o insumos) o si deseas recibir aviso al abrir la próxima campaña verificada.
+            </p>
+
+            <div id="sim-badge-box" class="mt-4 hidden rounded-xl border border-[#B45309]/30 bg-[#F7F4EE] px-4 py-3 text-xs text-[#1C1917]">
+              <strong class="text-[#92400E]">Estimación adjunta del simulador:</strong>
+              <span id="sim-badge-text" class="ml-1"></span>
+            </div>
+
+            <form id="dol-contact-form" class="mt-6 space-y-4" novalidate>
+              <input type="hidden" name="modo" id="field-modo" value="apoyar" />
+              <input type="hidden" name="resumen_simulador" id="field-simulador" value="" />
+              <!-- Honeypot -->
+              <div class="hidden" aria-hidden="true">
+                <label for="field-website">Sitio web</label>
+                <input type="text" id="field-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="field-nombre" class="block text-xs font-semibold text-[#1C1917]">
+                    Nombre completo *
+                  </label>
+                  <input
+                    id="field-nombre"
+                    name="nombre"
+                    type="text"
+                    required
+                    minlength="2"
+                    autocomplete="name"
+                    data-error="err-nombre"
+                    placeholder="Ej. Andrea Morales"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  />
+                  <p id="err-nombre" class="mt-1 hidden text-xs text-[#B91C1C]">
+                    Ingresa tu nombre completo para poder responderte.
+                  </p>
+                </div>
+
+                <div>
+                  <label for="field-email" class="block text-xs font-semibold text-[#1C1917]">
+                    Correo electrónico *
+                  </label>
+                  <input
+                    id="field-email"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    data-error="err-email"
+                    placeholder="nombre@empresa.com"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  />
+                  <p id="err-email" class="mt-1 hidden text-xs text-[#B91C1C]">
+                    Ingresa un correo electrónico válido (ejemplo: nombre@dominio.com).
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="field-telefono" class="block text-xs font-semibold text-[#1C1917]">
+                    WhatsApp o teléfono
+                  </label>
+                  <input
+                    id="field-telefono"
+                    name="telefono"
+                    type="tel"
+                    autocomplete="tel"
+                    placeholder="+593 99 000 0000"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  />
+                </div>
+
+                <div>
+                  <label for="field-organizacion" class="block text-xs font-semibold text-[#1C1917]">
+                    Empresa u organización (opcional)
+                  </label>
+                  <input
+                    id="field-organizacion"
+                    name="organizacion"
+                    type="text"
+                    autocomplete="organization"
+                    placeholder="Empresa, fundación o colectivo"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  />
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="field-area" class="block text-xs font-semibold text-[#1C1917]">
+                    Área de causa
+                  </label>
+                  <select
+                    id="field-area"
+                    name="area"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-white px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  >
+                    <option value="Emergencias">Emergencias</option>
+                    <option value="Educación y conectividad">Educación y conectividad</option>
+                    <option value="Desarrollo comunitario">Desarrollo comunitario</option>
+                    <option value="Alianzas y voluntariado técnico">Alianzas y voluntariado técnico</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="field-tipo" class="block text-xs font-semibold text-[#1C1917]">
+                    Modalidad principal de apoyo
+                  </label>
+                  <select
+                    id="field-tipo"
+                    name="tipo_apoyo"
+                    class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-white px-3.5 py-2.5 text-sm text-[#1C1917]"
+                  >
+                    <option value="Aporte económico">Aporte económico</option>
+                    <option value="Servicios y asesoría">Servicios y asesoría</option>
+                    <option value="Comunicación y difusión">Comunicación y difusión</option>
+                    <option value="Recursos en especie">Recursos en especie</option>
+                    <option value="Recibir avisos de campañas verificadas">Recibir avisos de campañas verificadas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="field-ciudad" class="block text-xs font-semibold text-[#1C1917]">
+                  Ciudad y país
+                </label>
+                <input
+                  id="field-ciudad"
+                  name="ciudad"
+                  type="text"
+                  placeholder="Ej. Quito, Ecuador"
+                  class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                />
+              </div>
+
+              <div>
+                <label id="label-mensaje" for="field-mensaje" class="block text-xs font-semibold text-[#1C1917]">
+                  ¿Cómo te gustaría participar? *
+                </label>
+                <textarea
+                  id="field-mensaje"
+                  name="mensaje"
+                  required
+                  minlength="10"
+                  rows="4"
+                  data-error="err-mensaje"
+                  placeholder="Cuéntanos qué tipo de aporte o alianza te interesa coordinar..."
+                  class="dol-input mt-1.5 w-full rounded-xl border border-[#E5DDD2] bg-[#F7F4EE]/50 px-3.5 py-2.5 text-sm text-[#1C1917]"
+                ></textarea>
+                <p id="err-mensaje" class="mt-1 hidden text-xs text-[#B91C1C]">
+                  Cuéntanos brevemente el detalle (mínimo 10 caracteres).
+                </p>
+              </div>
+
+              <div class="flex items-start gap-2.5 pt-1">
+                <input
+                  id="field-privacidad"
+                  name="privacidad"
+                  type="checkbox"
+                  required
+                  class="mt-1 h-4 w-4 rounded border-[#E5DDD2] accent-[#B45309]"
+                />
+                <label for="field-privacidad" class="text-xs leading-relaxed text-[#57534E]">
+                  Autorizo el uso de mis datos únicamente para coordinar esta solicitud conforme a la
+                  <a href={withBase('/privacidad/')} class="font-semibold text-[#B45309] underline">Política de privacidad (LOPDP Ecuador)</a>.
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="submit"
+                  id="submit-btn"
+                  class="inline-flex items-center justify-center rounded-full bg-[#B45309] px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E] cursor-pointer"
+                >
+                  Enviar solicitud
+                </button>
+                <span class="text-xs text-[#57534E]">Respuesta directa por correo o WhatsApp.</span>
+              </div>
+
+              <div
+                id="form-feedback"
+                role="status"
+                aria-live="polite"
+                class="hidden rounded-2xl border p-4 text-sm"
+              ></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ apiEndpoint: withBase('/api/contact.php') }}>
+    // 1. Cause & Support Mode Explorer
+    const areaBtns = document.querySelectorAll('.filter-area-btn');
+    const modeBtns = document.querySelectorAll('.filter-mode-btn');
+    const cards = document.querySelectorAll('[data-cause-card]');
+    const filterCount = document.getElementById('filter-count');
+    const filterEmpty = document.getElementById('filter-empty');
+    const resetFiltersBtn = document.getElementById('reset-filters');
+
+    let selectedArea = 'all';
+    let selectedMode = 'all';
+
+    function applyFilters() {
+      let visible = 0;
+      cards.forEach((card) => {
+        const area = card.getAttribute('data-area') || '';
+        const modes = (card.getAttribute('data-modes') || '').split(',');
+        const matchArea = selectedArea === 'all' || area === selectedArea;
+        const matchMode = selectedMode === 'all' || modes.includes(selectedMode);
+        const show = matchArea && matchMode;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+      if (filterCount) {
+        filterCount.textContent =
+          visible === 1 ? 'Mostrando 1 línea activa' : `Mostrando ${visible} líneas activas`;
+      }
+      filterEmpty?.classList.toggle('hidden', visible > 0);
+    }
+
+    areaBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedArea = btn.getAttribute('data-filter-area') || 'all';
+        areaBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-[#1C1917]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-[#F7F4EE]', !active);
+          b.classList.toggle('text-[#1C1917]', !active);
+          b.classList.toggle('border', !active);
+        });
+        applyFilters();
+      });
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedMode = btn.getAttribute('data-filter-mode') || 'all';
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-[#B45309]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-[#F7F4EE]', !active);
+          b.classList.toggle('text-[#1C1917]', !active);
+          b.classList.toggle('border', !active);
+        });
+        applyFilters();
+      });
+    });
+
+    resetFiltersBtn?.addEventListener('click', () => {
+      document.querySelector('[data-filter-area="all"]')?.dispatchEvent(new Event('click'));
+      document.querySelector('[data-filter-mode="all"]')?.dispatchEvent(new Event('click'));
+    });
+
+    // 2. Dual Form Mode Controller
+    const modeField = document.getElementById('field-modo');
+    const formModeBtns = document.querySelectorAll('.form-mode-btn');
+    const formModeDesc = document.getElementById('form-mode-desc');
+    const labelMensaje = document.getElementById('label-mensaje');
+    const fieldMensaje = document.getElementById('field-mensaje');
+    const fieldArea = document.getElementById('field-area');
+    const fieldTipo = document.getElementById('field-tipo');
+
+    function setFormMode(mode) {
+      if (modeField) modeField.value = mode;
+      formModeBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-form-mode') === mode;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.classList.toggle('bg-[#1C1917]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-[#57534E]', !active);
+      });
+
+      if (mode === 'nominar') {
+        if (formModeDesc) {
+          formModeDesc.textContent =
+            'Cuéntanos qué ocurrió, en qué lugar se ubica la necesidad, quién coordina en territorio y qué apoyo urge más.';
+        }
+        if (labelMensaje) labelMensaje.textContent = 'Describe la causa y quién coordina en territorio *';
+        if (fieldMensaje) {
+          if (fieldMensaje.value.startsWith('Me gustaría coordinar un apoyo combinado en ')) {
+            fieldMensaje.value = '';
+          }
+          fieldMensaje.placeholder =
+            'Indica la necesidad, comunidad beneficiada, persona u organización responsable y evidencia disponible...';
+        }
+        if (fieldSimulador) fieldSimulador.value = '';
+        simBadgeBox?.classList.add('hidden');
+      } else {
+        if (formModeDesc) {
+          formModeDesc.textContent =
+            'Cuéntanos cómo te gustaría ayudar (dinero, servicios, difusión o insumos) o si deseas recibir aviso al abrir la próxima campaña verificada.';
+        }
+        if (labelMensaje) labelMensaje.textContent = '¿Cómo te gustaría participar? *';
+        if (fieldMensaje) {
+          fieldMensaje.placeholder =
+            'Cuéntanos qué tipo de aporte o alianza te interesa coordinar...';
+        }
+      }
+    }
+
+    formModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setFormMode(btn.getAttribute('data-form-mode') || 'apoyar'));
+    });
+
+    document.querySelectorAll('[data-hero-cta], [data-nav-cta]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const mode = el.getAttribute('data-hero-cta') || el.getAttribute('data-nav-cta') || 'apoyar';
+        setFormMode(mode);
+      });
+    });
+
+    document.querySelectorAll('[data-select-cause]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const area = btn.getAttribute('data-select-cause') || 'Emergencias';
+        const modeLabel = btn.getAttribute('data-select-mode') || 'Aporte económico';
+        const action = btn.getAttribute('data-select-action') || 'apoyar';
+        setFormMode(action);
+        if (fieldArea) fieldArea.value = area;
+        if (fieldTipo) fieldTipo.value = modeLabel;
+        document.getElementById('participar')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // 3. Combined Impact Simulator
+    const simArea = document.getElementById('sim-area');
+    const simMoney = document.getElementById('sim-money');
+    const simHours = document.getElementById('sim-hours');
+    const simResources = document.getElementById('sim-resources');
+    const simMoneyOut = document.getElementById('sim-money-out');
+    const simHoursOut = document.getElementById('sim-hours-out');
+    const simResourcesOut = document.getElementById('sim-resources-out');
+    const simTotalValue = document.getElementById('sim-total-value');
+    const simReach = document.getElementById('sim-reach');
+    const simReachUnit = document.getElementById('sim-reach-unit');
+    const simMultiplier = document.getElementById('sim-multiplier');
+    const barMoney = document.getElementById('bar-money');
+    const barServices = document.getElementById('bar-services');
+    const barResources = document.getElementById('bar-resources');
+    const legendMoney = document.getElementById('legend-money');
+    const legendServices = document.getElementById('legend-services');
+    const legendResources = document.getElementById('legend-resources');
+    const simApplyBtn = document.getElementById('sim-apply-btn');
+    const fieldSimulador = document.getElementById('field-simulador');
+    const simBadgeBox = document.getElementById('sim-badge-box');
+    const simBadgeText = document.getElementById('sim-badge-text');
+
+    const HOUR_RATE_USD = 60;
+    const REACH_CONFIG = {
+      Emergencias: { costPerUnit: 40, unit: 'familias apoyadas en emergencia' },
+      'Educación y conectividad': { costPerUnit: 55, unit: 'estudiantes con acceso y tutoría' },
+      'Desarrollo comunitario': { costPerUnit: 48, unit: 'integrantes comunitarios beneficiados' },
+    };
+
+    let lastSummary = '';
+    let simulatorTracked = false;
+
+    function updateSimulator(fromUser) {
+      const area = simArea ? simArea.value : 'Emergencias';
+      const money = Number(simMoney ? simMoney.value : 500);
+      const hours = Number(simHours ? simHours.value : 16);
+      const resources = Number(simResources ? simResources.value : 400);
+      const servicesVal = hours * HOUR_RATE_USD;
+      const total = money + servicesVal + resources;
+      const cfg = REACH_CONFIG[area] || REACH_CONFIG.Emergencias;
+      const reach = total > 0 ? Math.max(1, Math.round(total / cfg.costPerUnit)) : 0;
+
+      if (simMoneyOut) simMoneyOut.textContent = `$${money.toLocaleString('en-US')} USD`;
+      if (simHoursOut) simHoursOut.textContent = `${hours} horas`;
+      if (simResourcesOut) simResourcesOut.textContent = `$${resources.toLocaleString('en-US')} USD`;
+      if (simTotalValue) simTotalValue.textContent = `$${total.toLocaleString('en-US')}`;
+      if (simReach) simReach.textContent = String(reach);
+      if (simReachUnit) simReachUnit.textContent = cfg.unit;
+      if (legendMoney) legendMoney.textContent = `$${money.toLocaleString('en-US')}`;
+      if (legendServices) legendServices.textContent = `$${servicesVal.toLocaleString('en-US')}`;
+      if (legendResources) legendResources.textContent = `$${resources.toLocaleString('en-US')}`;
+
+      if (simMultiplier) {
+        if (money > 0) {
+          const factor = (total / money).toFixed(1);
+          simMultiplier.textContent = `Factor combinado: ${factor}x`;
+        } else if (total > 0) {
+          simMultiplier.textContent = '100% aporte no monetario';
+        } else {
+          simMultiplier.textContent = 'Ajusta al menos un control';
+        }
+      }
+
+      const safeTotal = Math.max(1, total);
+      if (barMoney) barMoney.style.width = `${Math.round((money / safeTotal) * 100)}%`;
+      if (barServices) barServices.style.width = `${Math.round((servicesVal / safeTotal) * 100)}%`;
+      if (barResources) barResources.style.width = `${Math.round((resources / safeTotal) * 100)}%`;
+
+      lastSummary = `${area} | Fondo $${money} USD + ${hours}h servicios + $${resources} USD difusión/insumos = $${total} USD (~${reach} ${cfg.unit})`;
+
+      if (fromUser && !simulatorTracked) {
+        simulatorTracked = true;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'roi_calculator_used',
+          area,
+          total_value_usd: total,
+        });
+      }
+    }
+
+    [simArea, simMoney, simHours, simResources].forEach((ctrl) => {
+      ctrl?.addEventListener('input', () => updateSimulator(true));
+      ctrl?.addEventListener('change', () => updateSimulator(true));
+    });
+    updateSimulator(false);
+
+    simApplyBtn?.addEventListener('click', () => {
+      updateSimulator(true);
+      setFormMode('apoyar');
+      if (fieldArea && simArea) fieldArea.value = simArea.value;
+      if (fieldSimulador) fieldSimulador.value = lastSummary;
+      if (simBadgeText) simBadgeText.textContent = lastSummary;
+      simBadgeBox?.classList.remove('hidden');
+      if (fieldMensaje && !fieldMensaje.value.trim()) {
+        fieldMensaje.value = `Me gustaría coordinar un apoyo combinado en ${simArea ? simArea.value : 'una causa verificada'} (${lastSummary}).`;
+      }
+      document.getElementById('participar')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // 4. Accessible Post-Interaction Validation & PHP/WhatsApp Submission
+    const form = document.getElementById('dol-contact-form');
+    const feedback = document.getElementById('form-feedback');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function syncFieldError(field) {
+      const errId = field.getAttribute('data-error');
+      if (!errId) return true;
+      const errEl = document.getElementById(errId);
+      const valid = field.checkValidity();
+      field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      if (!valid) {
+        field.setAttribute('aria-describedby', errId);
+        errEl?.classList.remove('hidden');
+      } else {
+        field.removeAttribute('aria-describedby');
+        errEl?.classList.add('hidden');
+      }
+      return valid;
+    }
+
+    form?.querySelectorAll('[data-error]').forEach((field) => {
+      field.addEventListener('blur', () => syncFieldError(field));
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true') {
+          syncFieldError(field);
+        }
+      });
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      let allValid = true;
+      form.querySelectorAll('[data-error]').forEach((field) => {
+        if (!syncFieldError(field)) allValid = false;
+      });
+      const privacyBox = document.getElementById('field-privacidad');
+      if (privacyBox && !privacyBox.checked) {
+        allValid = false;
+        privacyBox.focus();
+      }
+
+      if (!allValid) {
+        if (feedback) {
+          feedback.className = 'rounded-2xl border border-[#B91C1C]/30 bg-[#FEF2F2] p-4 text-sm text-[#991B1B]';
+          feedback.textContent = 'Revisa los campos obligatorios y acepta la política de privacidad para continuar.';
+        }
+        return;
+      }
+
+      const fd = new FormData(form);
+      const payload = Object.fromEntries(fd.entries());
+      payload.privacidad = true;
+
+      if (submitBtn) {
+        submitBtn.setAttribute('disabled', 'true');
+        submitBtn.textContent = 'Enviando...';
+      }
+
+      const waFallback =
+        'https://wa.me/593987545519?text=' +
+        encodeURIComponent(
+          `Hola equipo de DonacionesOnline.org, soy ${payload.nombre}. Solicitud (${payload.modo}): ${payload.area} / ${payload.tipo_apoyo}. ${payload.mensaje}`
+        );
+
+      try {
+        const res = await fetch(apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        const json = contentType.includes('application/json') ? await res.json() : null;
+
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'diagnostic_form_submit',
+          form_mode: payload.modo,
+          cause_area: payload.area,
+        });
+
+        if (json && json.ok) {
+          if (feedback) {
+            feedback.className = 'rounded-2xl border border-[#15803D]/30 bg-[#F0FDF4] p-4 text-sm text-[#166534]';
+            feedback.innerHTML = `<p class="font-semibold">${json.message}</p><p class="mt-2"><a href="${json.whatsapp_url || waFallback}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">También puedes continuar directo por WhatsApp</a></p>`;
+          }
+          form.reset();
+          simBadgeBox?.classList.add('hidden');
+        } else {
+          // Graceful static preview fallback (e.g. GitHub Pages without PHP runtime)
+          if (feedback) {
+            feedback.className = 'rounded-2xl border border-[#B45309]/35 bg-[#FFFBEB] p-4 text-sm text-[#92400E]';
+            feedback.innerHTML = `<p class="font-semibold">En esta vista previa estática el envío por correo PHP está inactivo (se activa automáticamente en SiteGround).</p><p class="mt-2"><a href="${waFallback}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Enviar ahora mismo por WhatsApp</a> o escribir a <a href="mailto:meimporta@donacionesonline.com" class="underline font-semibold">meimporta@donacionesonline.com</a>.</p>`;
+          }
+        }
+      } catch {
+        if (feedback) {
+          feedback.className = 'rounded-2xl border border-[#B45309]/35 bg-[#FFFBEB] p-4 text-sm text-[#92400E]';
+          feedback.innerHTML = `<p class="font-semibold">No pudimos conectar con el servidor de correo desde esta vista previa.</p><p class="mt-2"><a href="${waFallback}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Envía tu mensaje directo por WhatsApp</a> o a meimporta@donacionesonline.com.</p>`;
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.removeAttribute('disabled');
+          submitBtn.textContent = 'Enviar solicitud';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

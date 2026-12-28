@@ -1,0 +1,54 @@
+name: Deploy DonacionesOnline.org to SiteGround (FTPS)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - '.github/workflows/deploy-siteground.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    if: ${{ vars.ENABLE_SITEGROUND_AUTO_DEPLOY == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'src/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: src
+        run: npm ci
+
+      - name: Build Astro static site
+        working-directory: src
+        env:
+          ASTRO_BASE: '/'
+          PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}
+        run: npm run build
+
+      - name: Deploy dist/ to SiteGround via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.SITEGROUND_FTP_SERVER }}
+          username: ${{ secrets.SITEGROUND_FTP_USERNAME }}
+          password: ${{ secrets.SITEGROUND_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: src/dist/
+          server-dir: ${{ vars.SITEGROUND_FTP_SERVER_DIR || './' }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .well-known/**
+            cgi-bin/**
+            .ftpquota

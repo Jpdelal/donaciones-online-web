@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Solicitud recibida | DonacionesOnline.org"
+  description="Confirmación de envío de solicitud o nominación de causa en DonacionesOnline.org."
+  canonicalPath="/gracias/"
+  noindex={true}
+>
+  <section class="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B45309]/12 text-[#B45309]">
+      <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <h1 class="mt-6 font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
+      Gracias por escribirnos
+    </h1>
+    <p class="mt-4 text-base leading-relaxed text-[#57534E]">
+      Recibimos tu solicitud en <strong class="text-[#1C1917]">meimporta@donacionesonline.com</strong>. Nuestro equipo revisará los detalles para coordinar el siguiente paso contigo.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href={withBase('/')}
+        class="rounded-full bg-[#1B1917] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#B45309]"
+      >
+        Volver al inicio
+      </a>
+      <a
+        href="https://wa.me/593987545519?text=Hola%20equipo%20de%20DonacionesOnline.org%2C%20acabo%20de%20enviar%20una%20solicitud%20desde%20la%20web."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-full bg-[#15803D] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#166534]"
+      >
+        Continuar por WhatsApp
+      </a>
+    </div>
+  </section>
+</BaseLayout>
