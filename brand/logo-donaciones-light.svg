@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 44" fill="none" role="img" aria-label="DonacionesOnline.org">
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#B45309"/>
+  <path d="M20 12.5C20 12.5 13 18.2 13 23.4C13 27.3 16.1 30.5 20 30.5C23.9 30.5 27 27.3 27 23.4C27 18.2 20 12.5 20 12.5Z" fill="#F7F4EE" fill-opacity="0.22"/>
+  <path d="M14.5 23.2L18.3 27L25.8 18.5" stroke="#F7F4EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="24" font-family="Syne, system-ui, sans-serif" font-weight="700" font-size="18.5" letter-spacing="-0.02em" fill="#1C1917">DonacionesOnline<tspan fill="#B45309">.org</tspan></text>
+  <text x="48" y="36" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-weight="600" font-size="9.5" letter-spacing="0.08em" fill="#57534E">INICIATIVA DE MENTINNO</text>
+</svg>
